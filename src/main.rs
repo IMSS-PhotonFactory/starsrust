@@ -189,9 +189,12 @@ fn main() {
                             &mut nodes_list,
                         );
                     }
-                    stream
-                        .shutdown(Shutdown::Both)
-                        .expect("shutdown call failed")
+                    match stream.shutdown(Shutdown::Both) {
+                        Ok(_) => {}
+                        Err(_) => {
+                            eprintln!("shutdown call failed");
+                        }
+                    }
                 } else {
                     let nodekey = get_node_id_key();
                     let msg = format!("{nodekey}\n");
@@ -367,9 +370,12 @@ fn sendtonode(stream: &TcpStream, msg: &String) {
         Ok(_success) => {}
         Err(err) => {
             eprintln!("Write Error: {err:?}");
-            writer
-                .shutdown(Shutdown::Both)
-                .expect("shutdown call failed");
+            match writer.shutdown(Shutdown::Both) {
+                Ok(_) => {}
+                Err(_) => {
+                    eprintln!("shutdown call failed");
+                }
+            };
         }
     }
 }
@@ -474,7 +480,7 @@ fn addnode(
     if node_id.len() != 2 {
         return None;
     }
-    let mut node = node_id[0].clone();
+    let mut node: String = node_id[0].clone();
     let idmess = &node_id[1]; //.clone();
 
     let mut nodes_list = nodes.lock().expect("can't get the lock!");
