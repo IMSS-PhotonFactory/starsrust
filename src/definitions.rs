@@ -36,7 +36,7 @@ macro_rules! dbprint { // To print messages only in debug build
 }
 
 #[macro_export]
-macro_rules! lazy_static { //to replace the lazy_static create
+macro_rules! lazy_static { //to replace the lazy_static crate
     ($( $(#[$a:meta])* $v:vis static ref $i:ident : $t:ty = $e:expr ; )+) => {
         $(
             $(#[$a])* $v static $i: ::std::sync::LazyLock<$t> = ::std::sync::LazyLock::new(|| $e);
