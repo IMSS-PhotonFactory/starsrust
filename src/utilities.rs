@@ -8,12 +8,11 @@ use std::{
     io::{BufRead, BufReader},
     net::TcpStream,
     path::PathBuf,
-    time::SystemTime,
 };
 
-use chrono::{DateTime, offset::Local};
 use dns_lookup::lookup_addr;
-use rand::Rng;
+use jiff::ZonedDateTime;
+use rand;
 use regex::Regex;
 
 pub fn get_serverdir() -> PathBuf {
@@ -82,13 +81,13 @@ pub fn load_keyfile(fname: &str, libdir: &str) -> GenericResult<Vec<String>> {
 }
 
 pub fn get_node_id_key() -> u16 {
-    let mut rng = rand::rng();
-    rng.random_range(0..RNDMAX + 1)
+    rand::random_range(0..RNDMAX + 1)
 }
 
 pub fn system_get_time() -> String {
-    let date_time: DateTime<Local> = SystemTime::now().into();
-    date_time.format("%Y-%m-%d %H:%M:%S").to_string()
+    ZonedDateTime::now()
+        .strftime("%Y-%m-%d %H:%M:%S")
+        .to_string()
 }
 
 pub fn system_get_hostname_or_ip(stream: &TcpStream) -> (String, String) {
